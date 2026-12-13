@@ -1,0 +1,132 @@
+{
+  "info": {
+    "name": "Event Registration System API",
+    "description": "Postman collection for testing the Django & DRF Event Registration System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "List All Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/events/"
+          }
+        },
+        {
+          "name": "Create Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_name\": \"Django Backend Summit\",\n  \"description\": \"Hands-on workshop on building REST APIs with Django REST Framework.\",\n  \"event_date\": \"2027-01-20\",\n  \"event_time\": \"10:00:00\",\n  \"venue\": \"Innovation Auditorium\",\n  \"maximum_capacity\": 50\n}"
+            },
+            "url": "{{base_url}}/api/events/"
+          }
+        },
+        {
+          "name": "Get Event Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/events/1/"
+          }
+        },
+        {
+          "name": "Update Event (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_name\": \"Django Backend Summit 2027\",\n  \"description\": \"Updated workshop covering DRF serializers, viewsets, and testing.\",\n  \"event_date\": \"2027-01-25\",\n  \"event_time\": \"11:00:00\",\n  \"venue\": \"Hall B\",\n  \"maximum_capacity\": 60\n}"
+            },
+            "url": "{{base_url}}/api/events/1/"
+          }
+        },
+        {
+          "name": "Delete Event",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/events/1/"
+          }
+        },
+        {
+          "name": "List Registrations for an Event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/events/1/registrations/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registrations",
+      "item": [
+        {
+          "name": "List All Registrations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/registrations/"
+          }
+        },
+        {
+          "name": "Register Participant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participant_name\": \"Alice Johnson\",\n  \"email\": \"alice@example.com\",\n  \"contact_number\": \"+1 555-234-5678\",\n  \"event\": 1\n}"
+            },
+            "url": "{{base_url}}/api/registrations/"
+          }
+        },
+        {
+          "name": "Get Registration Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/registrations/1/"
+          }
+        },
+        {
+          "name": "Cancel Registration",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/registrations/1/"
+          }
+        }
+      ]
+    }
+  ]
+}

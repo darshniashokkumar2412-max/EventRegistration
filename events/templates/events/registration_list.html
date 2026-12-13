@@ -1,0 +1,93 @@
+{% extends 'events/base.html' %}
+
+{% block title %}Registrations | Event Registration System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Registrations</h1>
+        <p class="text-muted mb-0">View participant registrations by email or event, and cancel if needed.</p>
+    </div>
+    <a href="{% url 'event-list' %}" class="btn btn-outline-primary">Browse Events</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="email" value="{{ email_query }}" class="form-control" placeholder="Filter by participant email...">
+    </div>
+    <div class="col-md-4">
+        <select name="event" class="form-select">
+            <option value="">All Events</option>
+            {% for ev in events %}
+                <option value="{{ ev.pk }}" {% if selected_event == ev.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ ev.event_name }} ({{ ev.event_date }})
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Filter</button>
+        {% if email_query or selected_event %}
+            <a href="{% url 'registration-list' %}" class="btn btn-outline-secondary">Reset</a>
+        {% endif %}
+    </div>
+</form>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if registrations %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Participant</th>
+                            <th>Email</th>
+                            <th>Contact</th>
+                            <th>Event</th>
+                            <th>Status</th>
+                            <th>Registered At</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registrations %}
+                            <tr>
+                                <td>#{{ reg.pk }}</td>
+                                <td>{{ reg.participant_name }}</td>
+                                <td>{{ reg.email }}</td>
+                                <td>{{ reg.contact_number }}</td>
+                                <td>
+                                    <a href="{% url 'event-detail' reg.event.pk %}" class="text-decoration-none">
+                                        {{ reg.event.event_name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if reg.status == 'confirmed' %}
+                                        <span class="badge bg-success">Confirmed</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ reg.registered_at|date:"Y-m-d H:i" }}</td>
+                                <td class="text-end">
+                                    {% if reg.status == 'confirmed' %}
+                                        <form method="post" action="{% url 'registration-cancel' reg.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted small">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-5 mb-0">No registrations match your filter criteria.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

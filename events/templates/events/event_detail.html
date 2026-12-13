@@ -1,0 +1,138 @@
+{% extends 'events/base.html' %}
+
+{% block title %}{{ event.event_name }} | Event Registration System{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'event-list' %}" class="text-decoration-none">&larr; Back to Events</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h1 class="h3 mb-0">{{ event.event_name }}</h1>
+                    {% if event.is_past %}
+                        <span class="badge bg-secondary fs-6">Past Event</span>
+                    {% elif event.is_full %}
+                        <span class="badge bg-danger fs-6">Event Full</span>
+                    {% else %}
+                        <span class="badge bg-success fs-6">{{ event.available_seats }} Seats Available</span>
+                    {% endif %}
+                </div>
+
+                <p class="text-muted">{{ event.description }}</p>
+
+                <div class="row g-2 small mb-4">
+                    <div class="col-sm-6"><strong>Date:</strong> {{ event.event_date }}</div>
+                    <div class="col-sm-6"><strong>Time:</strong> {{ event.event_time|time:"H:i" }}</div>
+                    <div class="col-sm-6"><strong>Venue:</strong> {{ event.venue }}</div>
+                    <div class="col-sm-6">
+                        <strong>Registered:</strong> {{ event.registered_count }} / {{ event.maximum_capacity }}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="{% url 'event-update' event.pk %}" class="btn btn-outline-secondary btn-sm">Edit Event</a>
+                    <form method="post" action="{% url 'event-delete' event.pk %}" onsubmit="return confirm('Delete this event and all its registrations?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete Event</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Event Registrations ({{ registrations.count }})</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if registrations %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Participant</th>
+                                    <th>Email</th>
+                                    <th>Contact</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reg in registrations %}
+                                    <tr>
+                                        <td>{{ reg.participant_name }}</td>
+                                        <td>{{ reg.email }}</td>
+                                        <td>{{ reg.contact_number }}</td>
+                                        <td>
+                                            {% if reg.status == 'confirmed' %}
+                                                <span class="badge bg-success">Confirmed</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Cancelled</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            {% if reg.status == 'confirmed' %}
+                                                <form method="post" action="{% url 'registration-cancel' reg.pk %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="next" value="{% url 'event-detail' event.pk %}">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                                                </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4 mb-0">No registrations yet for this event.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Register Participant</h5>
+            </div>
+            <div class="card-body">
+                {% if event.is_past %}
+                    <div class="alert alert-secondary mb-0">
+                        Registration is closed because this event has already passed.
+                    </div>
+                {% elif event.is_full %}
+                    <div class="alert alert-danger mb-0">
+                        Registration is closed because this event is at full capacity.
+                    </div>
+                {% else %}
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for err in form.non_field_errors %}
+                                    <div>{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary w-100">Confirm Registration</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
